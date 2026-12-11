@@ -14,7 +14,7 @@ concurrency:
 jobs:
   muro:
     # No se ejecuta en el propio repo plantilla, solo en las copias.
-    if: ${{ !github.event.repository.is_template }}
+    if: ${{ github.repository != 'verdux0/github-wall-template' && !github.event.repository.is_template }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
