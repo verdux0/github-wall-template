@@ -1,0 +1,48 @@
+name: Muro
+on:
+  issues:
+    types: [opened, edited, labeled, unlabeled, closed, reopened, deleted]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: muro
+  cancel-in-progress: false
+jobs:
+  muro:
+    # No se ejecuta en el propio repo plantilla, solo en las copias.
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Solo la primera vez: pone tu usuario en el README y quita las instrucciones de la plantilla.
+      - name: Personalizar README
+        run: |
+          if grep -q 'TU-USUARIO' README.md; then
+            sed -i "s#TU-USUARIO/TU-USUARIO#${GITHUB_REPOSITORY}#g; s#TU-USUARIO#${GITHUB_REPOSITORY_OWNER}#g" README.md
+            sed -i '/<!-- plantilla:inicio -->/,/<!-- plantilla:fin -->/d' README.md
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -am 'chore(muro): personalizar README'
+            git push
+          fi
+
+      # Las etiquetas muro, aprobado y destacado se crean solas si no existen.
+      - name: Muro claro
+        uses: verdux0/github-wall@v1
+        with:
+          theme: light
+          template: list
+          max: 5
+          output: muro-light.svg
+      - name: Muro oscuro
+        uses: verdux0/github-wall@v1
+        with:
+          theme: dark
+          template: list
+          max: 5
+          output: muro-dark.svg
